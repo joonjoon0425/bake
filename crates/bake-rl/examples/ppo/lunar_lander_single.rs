@@ -2,7 +2,7 @@ use bake_rl::env::wrapper::BatchedRecordEpisodeStatistics;
 use bake_rl::scheduler::{Scheduler, LinearScheduler};
 use bake_rl::env::gym::BatchedGymnasiumEnvironmentConfig;
 use bake_rl::deep::prelude::*;
-use bake_rl::logger::{LogCollector, StdoutSink, CsvSink};
+use bake_rl::logger::{CsvSink, JsonLineSink, LogCollector, StdoutSink};
 use burn::prelude::*;
 use burn::nn::*;
 use burn::nn::activation::{Activation, ActivationConfig};
@@ -16,12 +16,17 @@ pub fn main() {
     let seed: u64 = 120;
     let device = Device::default();
     device.seed(seed);
+    let today = chrono::offset::Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
+    let log_dir = format!("logs/ppo/lunar_lander_single/{}", today);
+    std::fs::DirBuilder::new().recursive(true).create(&log_dir).unwrap();
+
+    let log_dir = std::path::Path::new(&log_dir);
 
     let mut collector = LogCollector::new();
     let stdout = StdoutSink::new("PPO - LunarLander Log");
-    let csv = CsvSink::new(std::path::Path::new("logs/ppo.csv"), &["ep/reward_mean", "ep/length_mean", "ep/time_mean", "loss", "value_loss", "entropy", "approx_kl", "clip_fraction", "elapsed time"]).unwrap();
-    
-    let mut sink = (stdout, csv);
+    let json = JsonLineSink::new(&log_dir.join("log.jsonl")).unwrap();
+    let csv = CsvSink::new(&log_dir.join("log.csv"), &["ep/reward_mean", "ep/length_mean", "ep/time_mean", "loss", "value_loss", "entropy", "clip_fraction", "approx_kl", "elapsed time"]).unwrap();
+    let mut sink = (stdout, json, csv);
 
     let mut state =
         PPOState {
@@ -32,20 +37,20 @@ pub fn main() {
             advantage: AdvantageEstimator::Gae { lambda: 0.95 },
             loss_fn: LossFn::MseLoss,
         };
-    let env = BatchedGymnasiumEnvironmentConfig::lunar_lander().seed(seed).init(16, &device);
+    let env = BatchedGymnasiumEnvironmentConfig::lunar_lander().seed(seed).init(1, &device);
     let env = BatchedRecordEpisodeStatistics::new(env, 100);
 
-    let mut ac = TestNet::new(vec![env.obs_space().shape()[1], 128, env.action_space().n()], ActivationConfig::Relu, &device);
-    let lr_a = 1e-3;
-    let lr_c = 1e-2;
+    let mut ac = TestNet::new(vec![env.obs_space().shape()[1], 84, 64, env.action_space().n()], ActivationConfig::Relu, &device);
+    let lr_a = 2.5e-4;
+    let lr_c = 1e-3;
     let mut opt_a = AdamConfig::new().init();
     let mut opt_c = AdamConfig::new().init();
 
-    let mut buffer = RolloutBuffer::new(256);
+    let mut buffer = RolloutBuffer::new(1024);
     let sampler = ShuffleSampler;
     let mut tape = BatchedTape::new(env, true);
 
-    let total_steps = 100000;
+    let total_steps = 1000000;
     let c_e_sch = LinearScheduler::new(state.c_e, 0.002, total_steps, 1.0);
 
     for count in 0..total_steps {

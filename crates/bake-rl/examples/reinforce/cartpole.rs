@@ -1,6 +1,6 @@
 use bake_rl::env::wrapper::{BatchedRecordEpisodeStatistics, SynchronizedBatchedEnvironment};
 use bake_rl::deep::prelude::*;
-use bake_rl::logger::{LogCollector, StdoutSink};
+use bake_rl::logger::{CsvSink, JsonLineSink, LogCollector, StdoutSink};
 use bake_rl::env::classic::cartpole::CartPoleConfig;
 
 use burn::prelude::*;
@@ -17,8 +17,17 @@ pub fn main() {
     let device = Device::default();
     device.seed(seed);
 
+    let today = chrono::offset::Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
+    let log_dir = format!("logs/reinforce/cartpole/{}", today);
+    std::fs::DirBuilder::new().recursive(true).create(&log_dir).unwrap();
+
+    let log_dir = std::path::Path::new(&log_dir);
+
     let mut collector = LogCollector::new();
-    let mut stdout = StdoutSink::new("REINFORCE - CartPole Log");
+    let stdout = StdoutSink::new("REINFORCE - CartPole Log");
+    let json = JsonLineSink::new(&log_dir.join("log.jsonl")).unwrap();
+    let csv = CsvSink::new(&log_dir.join("log.csv"), &["ep/reward_mean", "ep/length_mean", "ep/time_mean", "loss", "entropy", "elapsed time"]).unwrap();
+    let mut sink = (stdout, json, csv);
 
     let state =
         REINFORCEState {
@@ -63,7 +72,7 @@ pub fn main() {
             collector.record(1, "ep/length_mean", tape.env().length_mean());
             collector.record(1, "ep/time_mean", tape.env().time_mean());
             collector.record(5, "elapsed time", s.elapsed().as_secs_f64());
-            collector.dump_to(count, &mut stdout).expect("unexpected error");
+            collector.dump_to(count, &mut sink).expect("unexpected error");
         }
 
         // state.c_e = c_e_sch.value(count) as f32;

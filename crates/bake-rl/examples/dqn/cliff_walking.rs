@@ -3,7 +3,7 @@ use bake_rl::env::wrapper::{BatchedObservationTransform, BatchedRecordEpisodeSta
 use bake_rl::deep::prelude::*;
 use bake_rl::scheduler::{Scheduler, LinearScheduler};
 use bake_rl::env::classic::masked_cliff_walking::MaskedCliffWalkingConfig;
-use bake_rl::logger::{LogCollector, StdoutSink};
+use bake_rl::logger::{CsvSink, JsonLineSink, LogCollector, StdoutSink};
 
 use std::time::Instant;
 
@@ -18,9 +18,17 @@ pub fn main() {
     let seed = 140;
     let device = Device::default();
     device.seed(seed);
+    let today = chrono::offset::Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
+    let log_dir = format!("logs/dqn/cliff_walking/{}", today);
+    std::fs::DirBuilder::new().recursive(true).create(&log_dir).unwrap();
+
+    let log_dir = std::path::Path::new(&log_dir);
 
     let mut collector = LogCollector::new();
-    let mut stdout = StdoutSink::new("DQN PER - MaskedCliffWalking Log");
+    let stdout = StdoutSink::new("DQN PER - MaskedCliffWalking Log");
+    let json = JsonLineSink::new(&log_dir.join("log.jsonl")).unwrap();
+    let csv = CsvSink::new(&log_dir.join("log.csv"), &["ep/reward_mean", "ep/length_mean", "ep/time_mean", "loss", "q_mean", "td_error_abs_mean", "elapsed time"]).unwrap();
+    let mut sink = (stdout, json, csv);
 
     let n_envs = 4;
     
@@ -78,7 +86,7 @@ pub fn main() {
             collector.record(1, "ep/length_mean", tape.env().length_mean());
             collector.record(1, "ep/time_mean", tape.env().time_mean());
             collector.record(5, "elapsed time", s.elapsed().as_secs_f64());
-            collector.dump_to(count, &mut stdout).expect("unexpected error while logging to stdout");    
+            collector.dump_to(count, &mut sink).expect("unexpected error while logging to stdout");    
         }
 
         *exploration.epsilon_mut() = eps_sch.value(count);

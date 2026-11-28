@@ -25,3 +25,50 @@ chrono = "0.4"
 [features]
 default = ["gym"]
 gym = ["dep:numpy", "dep:pyo3", "dep:pyo3-build-config"]
+
+[[example]]
+name = "a2c_cartpole"
+path = "examples/a2c/cartpole.rs"
+
+[[example]]
+name = "dqn_cliff_walking"
+path = "examples/dqn/cliff_walking.rs"
+
+[[example]]
+name = "dueling_ddqn_cartpole"
+path = "examples/dqn/dueling_ddqn_cartpole.rs"
+required-features = ["gym"]
+
+[[example]]
+name = "ppo_lunar_lander"
+path = "examples/ppo/lunar_lander.rs"
+required-features = ["gym"]
+
+[[example]]
+name = "ppo_lunar_lander_single"
+path = "examples/ppo/lunar_lander_single.rs"
+require-features = ["gym"]
+
+[[example]]
+name = "reinforce_cartpole"
+path = "examples/reinforce/cartpole.rs"
+
+[[example]]
+name = "n_step_sarsa_taxi"
+path = "examples/tabular/n_step_sarsa_taxi.rs"
+
+[[example]]
+name = "q_learning_taxi"
+path = "examples/tabular/q_learning_taxi.rs"
+
+[[example]]
+name = "sarsa_cliff_walking"
+path = "examples/tabular/sarsa_cliff_walking.rs"
+
+[[example]]
+name = "off_policy_monte_carlo_taxi"
+path = "examples/tabular/off_policy_monte_carlo_taxi.rs"
+
+[[example]]
+name = "on_policy_monte_carlo_frozen_lake"
+path = "examples/tabular/on_policy_monte_carlo_frozen_lake.rs"

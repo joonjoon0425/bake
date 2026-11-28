@@ -1,6 +1,6 @@
 <div align="center">
 
-# `bake` <br> [![License](https://img.shields.io/badge/License-MIT-f15a24?style=flat-square)](#license)
+# BAKE <br> [![License](https://img.shields.io/badge/License-MIT-f15a24?style=flat-square)](#license)
 </div>
 
 **`bake`** is a *reinforcement learning framework* written from scratch in **Rust**, using [`burn`](https://burn.dev/). Created to study reinforcement learning algorithms and their implementation details.
@@ -47,9 +47,9 @@ Continuous actions are not supported yet. Will be implemented soon.
 #### Rust Native Environments
 |environment|code|
 |:---:|:---:|
-|CartPole|[cartpole.rs](crates/bake-rl/src/env/classic/cartpole.rs)|
-|CliffWalking|[cliff_walking.rs](crates/bake-rl/src/env/classic/cliff_walking.rs)|
-|MaskedCliffWalking|[masked_cliff_walking.rs](crates/bake-rl/src/env/classic/masked_cliff_walking.rs)|
+|`CartPole`|[cartpole.rs](crates/bake-rl/src/env/classic/cartpole.rs)|
+|`CliffWalking`|[cliff_walking.rs](crates/bake-rl/src/env/classic/cliff_walking.rs)|
+|`MaskedCliffWalking`|[masked_cliff_walking.rs](crates/bake-rl/src/env/classic/masked_cliff_walking.rs)|
 
 #### Gymnasium Binding with `pyo3`
 - All `toy-text` environments
@@ -76,32 +76,24 @@ cargo run --release --example ppo_vec_lunar_lander
 <summary>Total example lists</summary>
 
 #### Tabular RL
-|Example name|Environment|Code|
-|:---:|:---:|:---:|
-|qlearning_test|`MaskedCliffWalking`|[code](crates/bake-tabular/examples/qlearning_test.rs)|
-|sarsa_test|`CliffWalking`|[code](crates/bake-tabular/examples/sarsa_test.rs)|
-|nstep_qlearning_test|`CliffWalking`|[code](crates/bake-tabular/examples/nstep_qlearning_test.rs)|
-|nstep_sarsa_test|`MaskedCliffWalking`|[code](crates/bake-tabular/examples/nstep_sarsa_test.rs)|
+|Example name|Environment|
+|:---:|:---:|
+|[q_learning_taxi](crates/bake-rl/examples/tabular/q_learning_taxi.rs)|`GymnasiumEnvironment::taxi`|
+|[sarsa_cliff_walking](crates/bake-rl/examples/tabular/sarsa_cliff_walking.rs)|`GymnasiumEnvironment::cliff_walking`|
+|[n_step_sarsa_taxi](crates/bake-rl/examples/tabular/n_step_sarsa_taxi.rs)|`GymnasiumEnvironment::taxi`|
+|[off_policy_monte_carlo_taxi](crates/bake-rl/examples/tabular/off_policy_monte_carlo_taxi.rs)|`GymnasiumEnvironment::taxi`|
+|[on_policy_monte_carlo_frozen_lake](crates/bake-rl/examples/tabular/off_policy_monte_carlo_taxi.rs)|`GymnasiumEnvironment::frozen_lake`|
 
-#### Deep RL: Native Rust Environments
-|Example name|Environment|Code|
-|:---:|:---:|:---:|
-|dqn_test|`CartPole`|[code](crates/bake-deep/examples/dqn_test.rs)|
-|noisy_dqn_test|`CartPole`|[code](crates/bake-deep/examples/noisy_dqn_test.rs)|
-|reinforce_test|`CartPole`|[code](crates/bake-deep/examples/reinforce_test.rs)|
-|a2c_test|`CartPole`|[code](crates/bake-deep/examples/a2c_test.rs)|
-|ppo_test|`CartPole`|[code](crates/bake-deep/examples/ppo_test.rs)|
+#### Deep RL
+|Example name|Environment|
+|:---:|:---:|
+|[a2c_cartpole](crates/bake-rl/examples/a2c/cartpole.rs)|`CartPole`|
+|[dqn_cliff_walking](crates/bake-rl/examples/dqn/cliff_walking.rs)|`MaskedCliffWalking`|
+|[dueling_ddqn_cartpole](crates/bake-rl/examples/dqn/dueling_ddqn_cartpole.rs)|`GymnasiumEnvironment::cart_pole`|
+|[ppo_lunar_lander](crates/bake-rl/examples/ppo/lunar_lander.rs)|`BatchedGymnasiumEnvironment::lunar_lander`|
+|[ppo_lunar_lander_single](crates/bake-rl/examples/ppo/lunar_lander_single.rs)|`GymnasiumEnvironment::lunar_lander`|
+|[reinforce_cartpole](crates/bake-rl/examples/reinforce/cartpole.rs)|`CartPole`|
 
-#### Deep RL: Gymnasium Environments
-|Example name|Environment|Code|
-|:---:|:---:|:---:|
-|dqn_taxi|`GymTaxi`|[code](crates/bake-gym/examples/dqn_taxi.rs)|
-|dqn_mountaincar|`GymMountainCar`|[code](crates/bake-gym/examples/dqn_mountaincar.rs)|
-|dqn_frozenlake|`GymFrozenLake`|[code](crates/bake-gym/examples/dqn_frozenlake.rs)|
-|a2c_cartpole|`GymCartPole`|[code](crates/bake-gym/examples/a2c_cartpole.rs)|
-|dueling_dqn_lunarlander|`GymLunarLander`|[code](crates/bake-gym/examples/dueling_dqn_lunarlander.rs)|
-|ppo_lunarlander|`GymLunarLander`|[code](crates/bake-gym/examples/ppo_lunarlander.rs)|
-|ppo_lunarlander_vec|`SynchronizedEnvironment<GymLunarLander>`|[code](crates/bake-gym/examples/ppo_lunarlander_vec.rs)|
 
 </details>
 

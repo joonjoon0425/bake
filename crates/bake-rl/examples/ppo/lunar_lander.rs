@@ -1,11 +1,8 @@
 use bake_rl::env::wrapper::BatchedRecordEpisodeStatistics;
-use bake_rl::env::wrapper::SynchronizedBatchedEnvironment;
 use bake_rl::scheduler::{Scheduler, LinearScheduler};
+use bake_rl::env::gym::BatchedGymnasiumEnvironmentConfig;
 use bake_rl::deep::prelude::*;
-
-use bake_rl::logger::{LogCollector, StdoutSink, CsvSink, JsonLineSink};
-
-use bake_rl::env::classic::cartpole::CartPoleConfig;
+use bake_rl::logger::{CsvSink, JsonLineSink, LogCollector, StdoutSink};
 use burn::prelude::*;
 use burn::nn::*;
 use burn::nn::activation::{Activation, ActivationConfig};
@@ -17,87 +14,100 @@ pub fn main() {
     let s = Instant::now();
 
     let seed: u64 = 120;
-    let device = Device::default(); device.seed(seed);
+    let device = Device::default();
+    device.seed(seed);
     let today = chrono::offset::Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
-    let log_dir = format!("logs/{}", today);
-    std::fs::DirBuilder::new().create(&log_dir).unwrap();
-    
+    let log_dir = format!("logs/ppo/lunar_lander/{}", today);
+    std::fs::DirBuilder::new().recursive(true).create(&log_dir).unwrap();
+
     let log_dir = std::path::Path::new(&log_dir);
 
     let mut collector = LogCollector::new();
-    let stdout = StdoutSink::new("A2C - CartPole Log");
-    let json = JsonLineSink::new(&log_dir.join("a2c.jsonl")).unwrap();
-    let csv = CsvSink::new(std::path::Path::new(&log_dir.join("a2c.csv")), &["ep/reward_mean", "ep/length_mean", "ep/time_mean", "loss", "value_loss", "entropy", "elapsed time"]).unwrap();
-    let mut sink = (stdout, csv, json);
+    let stdout = StdoutSink::new("PPO - LunarLander Log");
+    let json = JsonLineSink::new(&log_dir.join("log.jsonl")).unwrap();
+    let csv = CsvSink::new(&log_dir.join("log.csv"), &["ep/reward_mean", "ep/length_mean", "ep/time_mean", "loss", "value_loss", "entropy", "clip_fraction", "approx_kl", "elapsed time"]).unwrap();
+    let mut sink = (stdout, json, csv);
 
     let mut state =
-        A2CState {
+        PPOState {
             gamma: 0.99,
             c_e: 0.02,
-            c_c: 0.0,
+            c_c: 0.0, 
+            eps: 0.2,
             advantage: AdvantageEstimator::Gae { lambda: 0.95 },
             loss_fn: LossFn::MseLoss,
         };
-
-    let env = CartPoleConfig::new(seed).init();
-    let env = SynchronizedBatchedEnvironment::new(vec![env], &device);
+    let env = BatchedGymnasiumEnvironmentConfig::lunar_lander().seed(seed).init(16, &device);
     let env = BatchedRecordEpisodeStatistics::new(env, 100);
+
     let mut ac = TestNet::new(vec![env.obs_space().shape()[1], 128, env.action_space().n()], ActivationConfig::Relu, &device);
     let lr_a = 1e-3;
-    let lr_c = 2.5e-3;
+    let lr_c = 1e-2;
     let mut opt_a = AdamConfig::new().init();
     let mut opt_c = AdamConfig::new().init();
 
-    let mut buffer = RolloutBuffer::new(128);
+    let mut buffer = RolloutBuffer::new(256);
+    let sampler = ShuffleSampler;
     let mut tape = BatchedTape::new(env, true);
 
-    let total_steps = 500000;
+    let total_steps = 100000;
     let c_e_sch = LinearScheduler::new(state.c_e, 0.002, total_steps, 1.0);
 
     for count in 0..total_steps {
-        let action = ac.action(tape.obs.clone(), tape.constraint.clone());
-        let (t, _) = tape.step(action);
+        let dist = ac.dist(tape.obs.clone(), tape.constraint.clone());
+        let action = dist.sample();
+        let (mut t, _) = tape.step(action.clone());
+        t.insert(batched_key::log_prob, dist.log_probs(action)).unwrap();
 
         buffer.push(t);
 
         if buffer.is_full() {
-            let batch = buffer.pop();
-            let (net, loss) = a2c_loss(&state, ac, batch);
-            // update
-            ac = net.update(loss.clone(), lr_a, lr_c, &mut opt_a, &mut opt_c);
-            // log
-            collector.record(2, "loss", loss.policy_loss);
-            collector.record(2, "value_loss", loss.value_loss);
-            collector.record(2, "entropy", loss.entropy);
+            let mut batch = buffer.pop();
+            let (adv, ret) = state.advantage.normalized_advantage(&ac, batch.clone(), state.gamma);
+            batch.insert(batched_key::adv, adv).unwrap(); batch.insert(batched_key::ret, ret).unwrap();
+            let batch = batch.flatten();
+            for _ in 0..4 {
+                for minibatch in sampler.iter(128, &batch, &device) {
+                    let (net, loss) = ppo_loss(&state, ac, minibatch.sample);
+                    ac = net.update(loss.clone(), lr_a, lr_c, &mut opt_a, &mut opt_c);
+                    collector.record_mean(2, "loss", loss.loss);
+                    collector.record_mean(2, "value_loss", loss.value_loss);
+                    collector.record_mean(2, "entropy", loss.entropy);
+                    collector.record_mean(2, "approx_kl", loss.approx_kl);
+                    collector.record_mean(2, "clip_fraction", loss.clip_fraction);
+                }
+            }
         }
 
-        // sink
         if count % 5000 == 0 {
             // log
             collector.record(1, "ep/reward_mean", tape.env().reward_mean());
             collector.record(1, "ep/length_mean", tape.env().length_mean());
             collector.record(1, "ep/time_mean", tape.env().time_mean());
-            collector.record(5, "elapsed time", s.elapsed().as_secs_f64());
+            collector.record(-1, "elapsed time", s.elapsed().as_secs_f64());
             collector.dump_to(count, &mut sink).expect("unexpected error");
         }
 
-        state.c_e = c_e_sch.value(count);
+        state.c_e = c_e_sch.value(count) as f32;
     }
 
-    // let env = GymnasiumEnvironmentConfig::cart_pole().kwarg("render_mode", "human").init();
-    // let env = SynchronizedVectorEnvironment::new(vec![env], &device);
+    let d = s.elapsed();
 
-    // let mut tape = VectorTape::new(env, false);
-    // for _ in 0..5 {
-    //     loop {
-    //         let action = ac.dist(tape.obs.clone(), tape.constraint.clone()).mode();
-    //         tape.step(action);
-    //         if tape.done().clone().into_scalar() {
-    //             tape.reset(None);
-    //             break;
-    //         }
-    //     }
-    // }
+    println!("It took {}s", d.as_secs());
+
+    let env = BatchedGymnasiumEnvironmentConfig::lunar_lander().kwarg("render_mode", "human").init(1, &device);
+
+    let mut tape = BatchedTape::new(env, false);
+    for _ in 0..5 {
+        loop {
+            let action = ac.dist(tape.obs.clone(), tape.constraint.clone()).mode();
+            tape.step(action);
+            if tape.done().clone().into_scalar() {
+                tape.reset(None);
+                break;
+            }
+        }
+    }
 }
 
 #[derive(Module, Debug)]
