@@ -9,6 +9,7 @@
 ### PPO trained on LunarLander-v4 environment
 Following is the mean reward (latest 100 episodes) of PPO trained on 16 vectorized LunarLander-v4 environments.
 ![PPO LunarLander-v4](docs/figures/ppo_lunar_lander.png)
+### Dueling Double DQN with Prioritized Experience Replay trained on CartPole-v1 environment
 Following is the mean reward (latest 100 episodes) of Dueling Double DQN with Prioritized Experience Replay on CartPole-v1 environment.
 ![Dueling DDQN CartPole-v1](docs/figures/dueling_ddqn_cartpole.png)
 ## Implemented Algorithms and Features
