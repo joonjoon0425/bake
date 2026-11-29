@@ -12,7 +12,6 @@ use std::time::Instant;
 
 pub fn main() {
     let s = Instant::now();
-
     let seed: u64 = 120;
     let device = Device::default();
     device.seed(seed);
@@ -90,10 +89,6 @@ pub fn main() {
 
         state.c_e = c_e_sch.value(count) as f32;
     }
-
-    let d = s.elapsed();
-
-    println!("It took {}s", d.as_secs());
 
     let env = BatchedGymnasiumEnvironmentConfig::lunar_lander().kwarg("render_mode", "human").init(1, &device);
 
