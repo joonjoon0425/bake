@@ -47,7 +47,7 @@ required-features = ["gym"]
 [[example]]
 name = "ppo_lunar_lander_single"
 path = "examples/ppo/lunar_lander_single.rs"
-require-features = ["gym"]
+required-features = ["gym"]
 
 [[example]]
 name = "reinforce_cartpole"
