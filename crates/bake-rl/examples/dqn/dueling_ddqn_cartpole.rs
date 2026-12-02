@@ -63,6 +63,7 @@ pub fn main() {
         if count >= warmup && count % update_freq == 0 && let Some(sample) = buffer.sample(batch_size) {
             let (net, loss) = double_dqn_loss(&state, online, &target, sample.sample, sample.info);
             online = net.update(loss.clone(), lr, &mut opt);
+            buffer.update_priorities(sample.indices, loss.td_error.clone());
             // log
             collector.record(2, "loss", loss.loss);
             collector.record(2, "q_mean", loss.q_mean);

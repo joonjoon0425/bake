@@ -35,6 +35,16 @@ name = "dqn_cliff_walking"
 path = "examples/dqn/cliff_walking.rs"
 
 [[example]]
+name = "dqn_mountain_car"
+path = "examples/dqn/mountain_car.rs"
+required-features = ["gym"]
+
+[[example]]
+name = "dqn_mountain_car_eval"
+path = "examples/dqn/mountain_car_eval.rs"
+required-features = ["gym"]
+
+[[example]]
 name = "dueling_ddqn_cartpole"
 path = "examples/dqn/dueling_ddqn_cartpole.rs"
 required-features = ["gym"]

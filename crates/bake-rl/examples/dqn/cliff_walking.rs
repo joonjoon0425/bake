@@ -25,7 +25,7 @@ pub fn main() {
     let log_dir = std::path::Path::new(&log_dir);
 
     let mut collector = LogCollector::new();
-    let stdout = StdoutSink::new("DQN PER - MaskedCliffWalking Log");
+    let stdout = StdoutSink::new("DQN - MaskedCliffWalking Log");
     let json = JsonLineSink::new(&log_dir.join("log.jsonl")).unwrap();
     let csv = CsvSink::new(&log_dir.join("log.csv"), &["ep/reward_mean", "ep/length_mean", "ep/time_mean", "loss", "q_mean", "td_error_abs_mean", "elapsed time"]).unwrap();
     let mut sink = (stdout, json, csv);
@@ -47,7 +47,7 @@ pub fn main() {
     let mut tape = BatchedTape::new(env, true);
 
     let mut exploration = BatchedEpsilonGreedy::new(1.0f32);
-    let mut buffer = ReplayBuffer::with_prioritized_sampler(0.6, 0.4, Some(1.0), 100000, n_envs, &device);
+    let mut buffer = ReplayBuffer::with_uniform_sampler(100000, n_envs, &device);
 
     let total_steps = 200000;
     let warmup = 10000;
@@ -56,7 +56,6 @@ pub fn main() {
     let batch_size = 128;
 
     let eps_sch = LinearScheduler::new(1.0, 0.05, total_steps, 0.25);
-    let beta_sch = LinearScheduler::new(0.4, 1.0, total_steps, 1.0);
 
     for count in 0..total_steps {
         // for action mask check, line 70
@@ -68,7 +67,6 @@ pub fn main() {
 
         if count >= warmup && count % update_freq == 0 && let Some(sample) = buffer.sample(batch_size) {
             let (net, loss) = dqn_loss(&state, online, &target, sample.sample, sample.info);
-            buffer.update_priorities(sample.indices, loss.td_error.clone());
             online = net.update(loss.clone(), lr, &mut opt);
             // log
             collector.record(2, "loss", loss.loss);
@@ -90,7 +88,6 @@ pub fn main() {
         }
 
         *exploration.epsilon_mut() = eps_sch.value(count);
-        *buffer.beta_mut() = beta_sch.value(count);
     }
 
     // // evaluation
