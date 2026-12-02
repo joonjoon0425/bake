@@ -1,14 +1,14 @@
 //! implementation of sum tree for prioritized sampler
 //! - reference: https://github.com/thu-ml/tianshou/blob/master/tianshou/data/utils/segtree.py
-
 use burn::prelude::*;
+use crate::kernel::sum_tree_ops::sum_tree_update;
 
 /// implementation of sum tree with `burn::Tensor`
 pub struct SumTree {
     size: u64,
     /// the smallest power of 2 greater than `size`
     bound: u64,
-    values: Tensor<1>,
+    tree: Tensor<1>,
     device: Device,
     depth: usize,
 }
@@ -20,13 +20,13 @@ impl SumTree {
         let mut depth = 1;
         while bound < size { bound *= 2; depth += 1; }
         
-        let values = Tensor::zeros([2 * bound], device);
+        let tree = Tensor::zeros([2 * bound], device);
 
         Self {
             size,
             bound,
             depth,
-            values,
+            tree,
             device: device.clone()
         }
     }
@@ -34,7 +34,7 @@ impl SumTree {
     #[allow(unused)]
     pub fn len(&self) -> u64 { self.size }
 
-    pub fn total_sum(&self) -> Tensor<1> { self.values.clone().slice(s![1]) }
+    pub fn total_sum(&self) -> Tensor<1> { self.tree.clone().slice(s![1]) }
 
     /// update priority (values)
     /// - indices: index of update values (index should be given as if the data structure was a normal list)
@@ -46,24 +46,14 @@ impl SumTree {
             indices.clone().lower_elem(self.size as u64).all().into_scalar(),
             "SumTree::update: indices must be in [0, size)"
         );
-        let mut indices = indices + self.bound;
-        self.values.inplace(|v| v.select_assign(0, indices.clone(), values, burn::tensor::IndexingUpdateOp::Assign));
-        // when same indices exists, it overwrites, using same values
-        for _ in 0..self.depth - 1 {
-            indices.inplace(|i| i.div_scalar(2));
-            self.values.inplace(
-                |v| {
-                let left = v.clone().select(0, 2 * indices.clone());
-                let right = v.clone().select(0, 2 * indices.clone() + 1);
-                v.select_assign(0, indices.clone(), left + right, burn::tensor::IndexingUpdateOp::Assign)
-            });
-        }
+        // custom kernel!
+        self.tree.inplace(|tree| sum_tree_update(tree, indices, values, self.bound));
     }
 
     /// get values of given indices
     pub fn values(&self, indices: Tensor<1, Int>) -> Tensor<1> {
         let indices = indices + self.bound;
-        self.values.clone().select(0, indices)
+        self.tree.clone().select(0, indices)
     }
 
     /// sample with distribution p_i/(sum p_i).
@@ -81,7 +71,7 @@ impl SumTree {
 
         for _ in 0..self.depth - 1 {
             let left_idx = descend.clone().mul_scalar(2).clone();
-            let left_node = self.values.clone().select(0, left_idx.clone());
+            let left_node = self.tree.clone().select(0, left_idx.clone());
             let mask = left_node.clone().lower_equal(query.clone());
             // naive way
             // let query_cloned = query.clone();

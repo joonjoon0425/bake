@@ -1,4 +1,4 @@
-//! `logger` module: logger for `bake-rl`
+//! `logger`: logger for `bake-rl`
 
 pub mod collector;
 pub mod sink;

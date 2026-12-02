@@ -1,15 +1,17 @@
 //! implementation of minimum tree for prioritized sampler
 
 use burn::prelude::*;
+use crate::kernel::min_tree_ops::min_tree_update;
 
 /// implementation of minimum tree with `burn::Tensor`
 pub struct MinTree {
     size: u64,
     /// the smallest power of 2 greater than `size`
     bound: u64,
-    values: Tensor<1>,
+    tree: Tensor<1>,
     #[allow(unused)]
     device: Device,
+    #[allow(unused)]
     depth: usize,
 }
 
@@ -20,13 +22,13 @@ impl MinTree {
         let mut depth = 1;
         while bound < size { bound *= 2; depth += 1; }
         
-        let values = Tensor::full([2 * bound], f32::INFINITY, device);
+        let tree = Tensor::full([2 * bound], f32::INFINITY, device);
 
         Self {
             size,
             bound,
             depth,
-            values,
+            tree,
             device: device.clone()
         }
     }
@@ -34,7 +36,7 @@ impl MinTree {
     #[allow(unused)]
     pub fn len(&self) -> u64 { self.size }
 
-    pub fn min(&self) -> Tensor<1> { self.values.clone().slice(s![1]) }
+    pub fn min(&self) -> Tensor<1> { self.tree.clone().slice(s![1]) }
 
     /// update priority (values)
     /// - indices: index of update values (index should be given as if the data structure was a normal list)
@@ -46,19 +48,7 @@ impl MinTree {
             indices.clone().lower_elem(self.size as u64).all().into_scalar(),
             "MinTree::update: indices must be in [0, size)"
         );
-        let mut indices = indices + self.bound;
-        self.values.inplace(|v| v.select_assign(0, indices.clone(), values, burn::tensor::IndexingUpdateOp::Assign));
-        // when same indices exists, it overwrites, using same values
-        for _ in 0..self.depth - 1 {
-            indices.inplace(|i| i.div_scalar(2));
-            self.values.inplace(
-                |v| {
-                let left = v.clone().select(0, 2 * indices.clone());
-                let right = v.clone().select(0, 2 * indices.clone() + 1);
-                
-                let min = left.min_pair(right);
-                v.select_assign(0, indices.clone(), min, burn::tensor::IndexingUpdateOp::Assign)
-            });
-        }
+        // custom kernel!
+        self.tree.inplace(|tree| min_tree_update(tree, indices, values, self.bound));
     }
 }

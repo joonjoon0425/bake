@@ -1,4 +1,4 @@
-//! schedulers for `bake-rl`
+//! `scheduler`: schedulers for `bake-rl`
 
 /// scheduler trait
 pub trait Scheduler {

@@ -2,6 +2,7 @@
 //! `bake-rl` is a reinforcement learning framework in Rust, built on `burn`.
 //! - components:
 //!     - `core` module: core components of `bake-rl`
+//!     - `kernel` module: custom kernels for `bake-rl`
 //!     - `env` module: collection of reinforcement learning environments and wrappers
 //!         - `gym` module: collection of Farama Foundation's gymnasium environments, binded with `PyO3`
 //!     - `exploration` module: collection of exploration strategies
@@ -13,6 +14,7 @@
 pub mod core;
 pub mod env;
 pub mod exploration;
+pub mod kernel;
 
 pub mod deep;
 pub mod linear;

@@ -1,4 +1,4 @@
-//! exploration traits and implementations
+//! `exploration`: exploration method traits and implementations
 use burn::prelude::*;
 use rand::prelude::*;
 use crate::core::constraint::{BatchedDiscreteConstraint, DiscreteConstraint};
