@@ -6,11 +6,14 @@ use burn::nn::*;
 use burn::nn::activation::{Activation, ActivationConfig};
 
 pub fn main() {
+    let args = std::env::args();
+    let args = args.take(2).collect::<Vec<String>>();
+    let model_path = args.get(1).expect("pass the path of model checkpoint to run the example");
     // evaluation
     let device = Device::flex();
     let env = BatchedGymnasiumEnvironmentConfig::mountain_car().kwarg("render_mode", "human").seed(10).init(1, &device);
     let model = TestNet::new(vec![env.obs_space().shape()[1], 84, 64, env.action_space().n()], ActivationConfig::Relu, &device);
-    let model = model.load_file("logs/dqn/mountain_car/2026-12-02_17-58-23/model_499999.bpk");
+    let model = model.load_file(model_path);
     let mut tape = BatchedTape::new(env, false);
     let mut eval = BatchedGreedy;
     for _ in 0..5 {
