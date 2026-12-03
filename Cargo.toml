@@ -18,6 +18,8 @@ bake-rl = { path = "crates/bake-rl" }
 ndarray = "0.17.2"
 
 burn = { version = "0.23.0-pre.3", features = ["flex", "linalg", "extension"] }
+burn-cubecl = { version = "0.23.0-pre.3", default-features = false}
+
 rand = "0.10.2"
 pyo3 = { version = "0.29.2", features = ["auto-initialize"] }
 numpy = "0.29"

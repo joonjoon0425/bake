@@ -1,15 +1,15 @@
 //! custom kernel for `MinTree`
-//! - currently only implemented for `flex` backend
 use burn::backend::{Backend, Dispatch, Flex, backend_extension};
 use burn::tensor::DType;
 use burn::backend::tensor::{FloatTensor, IntTensor};
 use burn::prelude::*;
 
 /// operations for `MinTree`
-#[backend_extension(Flex)]
+#[backend_extension(Flex, Cube: cfg(feature = "cube"), Fusion: cfg(feature = "cube"))]
 pub trait MinTreeOps: Backend {
     /// update the `MinTree` with given indices and values
     /// - `bound`: the smallest power of 2 greater than tree size
+    #[fusion(dtype = tree, shape = tree)]
     fn min_tree_update(tree: FloatTensor<Self>, indices: IntTensor<Self>, values: FloatTensor<Self>, bound: u64) -> FloatTensor<Self>;
 }
 
@@ -46,6 +46,75 @@ impl MinTreeOps for Flex {
         tree
     }
 }
+
+#[cfg(feature = "cube")]
+mod cube {
+    
+    use burn::backend::cubecl::dtype_to_storage_type;
+    use burn::backend::tensor::{FloatTensor, IntTensor};
+    use burn::tensor::DType;
+
+    use burn_cubecl::CubeBackend;
+    use burn_cubecl::cubecl;
+    use cubecl::prelude::*;
+    use burn_cubecl::kernel::into_contiguous;
+    
+    use super::MinTreeOps;
+    
+    /// v0: simple kernel, no parallelism
+    #[cube(launch)]
+    fn min_tree_update_kernel<F: Float, I: Int>(
+        tree: &mut Tensor<F>,
+        indices: &Tensor<I>,
+        values: &Tensor<F>,
+        bound: u64,
+        #[define(F, I)] _dtypes: [ElemType; 2],
+    ) {
+        if ABSOLUTE_POS == 0 {
+            let bound = bound as usize;
+            for k in 0..indices.len() {
+                let mut i = usize::cast_from(indices[k]) + bound;
+
+                tree[i] = values[k];
+                while i > 1 {
+                    i /= 2;
+                    tree[i] = tree[2 * i].min(tree[2 * i + 1]);
+                }
+            }
+        }
+    }
+
+    impl MinTreeOps for CubeBackend {
+        fn min_tree_update(tree: FloatTensor<Self> , indices: IntTensor<Self> , values: FloatTensor<Self> , bound: u64) -> FloatTensor<Self> {
+            assert_eq!(tree.dtype, DType::F32, "`min_tree_update`: tree must be f32");
+            assert_eq!(values.dtype, DType::F32, "`min_tree_update`: values must be f32");
+
+            // Copy-on-Write
+            let tree = into_contiguous(tree);
+            let tree = if tree.can_mut() { tree } else { tree.copy() };
+            
+            let indices = into_contiguous(indices);
+            let values = into_contiguous(values);
+            // tensor dtype to cubecl element type
+            let dtypes = [dtype_to_storage_type(tree.dtype), dtype_to_storage_type(indices.dtype)];
+
+            let client = tree.client.clone();
+            
+            min_tree_update_kernel::launch(
+                &client,
+                CubeCount::Static(1, 1, 1),
+                CubeDim::new_1d(1),
+                tree.clone().into_tensor_arg(),
+                indices.into_tensor_arg(),
+                values.into_tensor_arg(),
+                bound,
+                dtypes
+            );
+            tree
+        }
+    }
+}
+
 
 /// update the `MinTree` with given indices and values
 /// - `bound`: the smallest power of 2 greater than tree size

@@ -1,6 +1,6 @@
-use bake_rl::env::wrapper::{BatchedRecordEpisodeStatistics, SynchronizedBatchedEnvironment};
+use bake_rl::env::wrapper::BatchedRecordEpisodeStatistics;
 use bake_rl::scheduler::{Scheduler, LinearScheduler};
-use bake_rl::env::gym::GymnasiumEnvironmentConfig;
+use bake_rl::env::gym::BatchedGymnasiumEnvironmentConfig;
 use bake_rl::deep::prelude::*;
 use bake_rl::logger::{CsvSink, JsonLineSink, LogCollector, StdoutSink};
 
@@ -16,7 +16,7 @@ pub fn main() {
     let s = Instant::now();
 
     let seed = 140;
-    let device = Device::default();
+    let device = Device::flex();
     device.seed(seed);
     let today = chrono::offset::Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
     let log_dir = format!("logs/dqn/dueling_ddqn_cartpole/{}", today);
@@ -30,8 +30,8 @@ pub fn main() {
     let csv = CsvSink::new(&log_dir.join("log.csv"), &["ep/reward_mean", "ep/length_mean", "ep/time_mean", "loss", "q_mean", "td_error_abs_mean", "elapsed time", "eps"]).unwrap();
     let mut sink = (stdout, json, csv);
 
-    let env = GymnasiumEnvironmentConfig::cart_pole().seed(seed).init();
-    let env = SynchronizedBatchedEnvironment::new(vec![env], &device);
+    let n_envs = 1;
+    let env = BatchedGymnasiumEnvironmentConfig::cart_pole().seed(seed).init(n_envs, &device);
     let env = BatchedRecordEpisodeStatistics::new(env, 100);
 
     let state = DoubleDQNState { gamma: 0.99, loss_fn: LossFn::MseLoss };
@@ -43,7 +43,7 @@ pub fn main() {
     let mut tape = BatchedTape::new(env, true);
         
     let mut exploration = BatchedEpsilonGreedy::new(1.0f32);
-    let mut buffer = ReplayBuffer::with_prioritized_sampler(0.6, 0.4, Some(1.0), 50000, 1, &device);
+    let mut buffer = ReplayBuffer::with_prioritized_sampler(0.6, 0.4, Some(1.0), 50000, n_envs, &device);
 
     let total_steps = 500000;
     let warmup = 10000;
@@ -89,8 +89,7 @@ pub fn main() {
     }
 
     // evaluation
-    let env = GymnasiumEnvironmentConfig::cart_pole().kwarg("render_mode", "human").seed(10).init();
-    let env = SynchronizedBatchedEnvironment::new(vec![env], &device);
+    let env = BatchedGymnasiumEnvironmentConfig::cart_pole().kwarg("render_mode", "human").seed(10).init(1, &device);
 
     let mut tape = BatchedTape::new(env, false);
     let mut eval = BatchedGreedy;

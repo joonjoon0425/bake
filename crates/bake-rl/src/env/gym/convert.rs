@@ -50,7 +50,7 @@ pub fn numpy_to_bool_tensor<const D: usize>(obj: &Bound<'_, PyAny>, device: &Dev
 
 pub fn f32_tensor_to_numpy<'py, const D: usize>(py: Python<'py>, data: Tensor<D>) -> PyResult<Bound<'py, PyAny>> {
     let shape = data.shape().to_vec();
-    let vec: Vec<f32> = data.into_data().try_into_vec::<f32>().expect("f32_tensor_to_numpy: error while converting data into Vec<f32>");
+    let vec: Vec<f32> = data.into_data().try_into_vec_as::<f32>().expect("f32_tensor_to_numpy: error while converting data into Vec<f32>");
     let py_array = vec.into_pyarray(py);
     let py_array = py_array.reshape(shape)?;
     Ok(py_array.into_any())
@@ -58,7 +58,7 @@ pub fn f32_tensor_to_numpy<'py, const D: usize>(py: Python<'py>, data: Tensor<D>
 
 pub fn i32_tensor_to_numpy<'py, const D: usize>(py: Python<'py>, data: Tensor<D, Int>) -> PyResult<Bound<'py, PyAny>> {
     let shape = data.shape().to_vec();
-    let vec: Vec<i32> = data.into_data().try_into_vec::<i32>().expect("i32_tensor_to_numpy: error while converting data into Vec<i32>");
+    let vec: Vec<i32> = data.into_data().try_into_vec_as::<i32>().expect("i32_tensor_to_numpy: error while converting data into Vec<i32>");
     let py_array = vec.into_pyarray(py);
     let py_array = py_array.reshape(shape)?;
     Ok(py_array.into_any())
@@ -66,7 +66,7 @@ pub fn i32_tensor_to_numpy<'py, const D: usize>(py: Python<'py>, data: Tensor<D,
 
 pub fn u8_tensor_to_numpy<'py, const D: usize>(py: Python<'py>, data: Tensor<D, Int>) -> PyResult<Bound<'py, PyAny>> {
     let shape = data.shape().to_vec();
-    let vec: Vec<u8> = data.into_data().try_into_vec::<u8>().expect("u8_tensor_to_numpy: error while converting data into Vec<u8>");
+    let vec: Vec<u8> = data.into_data().try_into_vec_as::<u8>().expect("u8_tensor_to_numpy: error while converting data into Vec<u8>");
     let py_array = vec.into_pyarray(py);
     let py_array = py_array.reshape(shape)?;
     Ok(py_array.into_any())
@@ -74,7 +74,7 @@ pub fn u8_tensor_to_numpy<'py, const D: usize>(py: Python<'py>, data: Tensor<D, 
 
 pub fn bool_tensor_to_numpy<'py, const D: usize>(py: Python<'py>, data: Tensor<D, Bool>) -> PyResult<Bound<'py, PyAny>> {
     let shape = data.shape().to_vec();
-    let vec: Vec<bool> = data.into_data().try_into_vec::<bool>().expect("bool_tensor_to_numpy: error while converting data into Vec<bool>");
+    let vec: Vec<bool> = data.into_data().try_into_vec_as::<bool>().expect("bool_tensor_to_numpy: error while converting data into Vec<bool>");
     let py_array = vec.into_pyarray(py);
     let py_array = py_array.reshape(shape)?;
     Ok(py_array.into_any())

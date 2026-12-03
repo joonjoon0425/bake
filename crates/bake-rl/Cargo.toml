@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 burn = { workspace = true }
+burn-cubecl = { workspace = true, optional = true }
 rand = { workspace = true }
 pyo3 = { workspace = true, optional = true }
 bake-rl-macros = { workspace = true }
@@ -23,8 +24,12 @@ pyo3-build-config = { version = "0.29.2", optional = true }
 chrono = "0.4"
 
 [features]
-default = ["gym"]
 gym = ["dep:numpy", "dep:pyo3", "dep:pyo3-build-config"]
+cube = ["burn/cubecl", "dep:burn-cubecl"]
+cpu = ["cube", "burn/cpu"]
+cuda = ["cube", "burn/cuda"]
+wgpu = ["cube", "burn/wgpu"]
+rocm = ["cube", "burn/rocm"]
 
 [[example]]
 name = "a2c_cartpole"
@@ -66,19 +71,24 @@ path = "examples/reinforce/cartpole.rs"
 [[example]]
 name = "n_step_sarsa_taxi"
 path = "examples/tabular/n_step_sarsa_taxi.rs"
+required-features = ["gym"]
 
 [[example]]
 name = "q_learning_taxi"
 path = "examples/tabular/q_learning_taxi.rs"
+required-features = ["gym"]
 
 [[example]]
 name = "sarsa_cliff_walking"
 path = "examples/tabular/sarsa_cliff_walking.rs"
+required-features = ["gym"]
 
 [[example]]
 name = "off_policy_monte_carlo_taxi"
 path = "examples/tabular/off_policy_monte_carlo_taxi.rs"
+required-features = ["gym"]
 
 [[example]]
 name = "on_policy_monte_carlo_frozen_lake"
 path = "examples/tabular/on_policy_monte_carlo_frozen_lake.rs"
+required-features = ["gym"]
