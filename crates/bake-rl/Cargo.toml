@@ -52,7 +52,7 @@ required-features = ["gym"]
 [[example]]
 name = "dueling_ddqn_cartpole"
 path = "examples/dqn/dueling_ddqn_cartpole.rs"
-required-features = ["gym"]
+required-features = ["gym", "cuda"]
 
 [[example]]
 name = "ppo_lunar_lander"

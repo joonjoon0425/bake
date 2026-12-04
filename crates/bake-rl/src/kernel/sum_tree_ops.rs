@@ -11,11 +11,11 @@ pub trait SumTreeOps: Backend {
     /// update the `SumTree` with given indices and values
     /// - `bound`: the smallest power of 2 greater than tree size
     #[fusion(dtype = tree, shape = tree)]
-    fn sum_tree_update(tree: FloatTensor<Self>, indices: IntTensor<Self>, values: FloatTensor<Self>, n: u32, bound: u32, depth: u32) -> FloatTensor<Self>;
+    fn sum_tree_update(tree: FloatTensor<Self>, indices: IntTensor<Self>, values: FloatTensor<Self>, bound: u32, depth: u32) -> FloatTensor<Self>;
 }
 
 impl SumTreeOps for Flex {
-    fn sum_tree_update(tree: FloatTensor<Self>, indices: IntTensor<Self>, values: FloatTensor<Self>, _n: u32, bound: u32, _depth: u32) -> FloatTensor<Self> {
+    fn sum_tree_update(tree: FloatTensor<Self>, indices: IntTensor<Self>, values: FloatTensor<Self>, bound: u32, _depth: u32) -> FloatTensor<Self> {
         let conti = tree.to_contiguous();
         drop(tree);
         let mut tree = conti;
@@ -51,6 +51,7 @@ impl SumTreeOps for Flex {
 #[cfg(feature = "cube")]
 mod cube {
     
+    use burn::backend::TensorMetadata;
     use burn::backend::cubecl::dtype_to_storage_type;
     use burn::backend::tensor::{FloatTensor, IntTensor};
     use burn::tensor::DType;
@@ -90,9 +91,12 @@ mod cube {
     }
 
     impl SumTreeOps for CubeBackend {
-        fn sum_tree_update(tree: FloatTensor<Self> , indices: IntTensor<Self> , values: FloatTensor<Self>, n: u32, bound: u32, depth: u32) -> FloatTensor<Self> {
+        fn sum_tree_update(tree: FloatTensor<Self>, indices: IntTensor<Self>, values: FloatTensor<Self>, bound: u32, depth: u32) -> FloatTensor<Self> {
             assert_eq!(tree.dtype, DType::F32, "`sum_tree_update`: tree must be f32");
             assert_eq!(values.dtype, DType::F32, "`sum_tree_update`: values must be f32");
+            assert_eq!(indices.shape()[0], values.shape()[0], "`sum_tree_update`: indices and values has different length");
+
+            let n = indices.shape()[0] as u32;
 
             // Copy-on-Write
             let tree = into_contiguous(tree);
@@ -124,13 +128,12 @@ mod cube {
 
 /// update the `SumTree` with given indices and values
 /// - `bound`: the smallest power of 2 greater than tree size
-pub fn sum_tree_update(tree: Tensor<1>, indices: Tensor<1, Int>, values: Tensor<1>, n: u32, bound: u32, depth: u32) -> Tensor<1> {
+pub fn sum_tree_update(tree: Tensor<1>, indices: Tensor<1, Int>, values: Tensor<1>, bound: u32, depth: u32) -> Tensor<1> {
     Tensor::from_dispatch(
         Dispatch::sum_tree_update(
             tree.into_dispatch(),
             indices.into_dispatch(),
             values.into_dispatch(),
-            n,
             bound,
             depth
         )

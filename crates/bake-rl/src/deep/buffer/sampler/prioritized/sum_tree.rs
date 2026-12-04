@@ -47,7 +47,7 @@ impl SumTree {
             "SumTree::update: indices must be in [0, size)"
         );
         // custom kernel!
-        self.tree.inplace(|tree| sum_tree_update(tree, indices, values, self.size as u32, self.bound as u32, self.depth as u32));
+        self.tree.inplace(|tree| sum_tree_update(tree, indices, values, self.bound as u32, self.depth as u32));
     }
 
     /// get values of given indices

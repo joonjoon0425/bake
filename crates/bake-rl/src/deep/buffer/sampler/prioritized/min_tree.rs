@@ -48,6 +48,6 @@ impl MinTree {
             "MinTree::update: indices must be in [0, size)"
         );
         // custom kernel!
-        self.tree.inplace(|tree| min_tree_update(tree, indices, values, self.size as u32, self.bound as u32, self.depth as u32));
+        self.tree.inplace(|tree| min_tree_update(tree, indices, values, self.bound as u32, self.depth as u32));
     }
 }
