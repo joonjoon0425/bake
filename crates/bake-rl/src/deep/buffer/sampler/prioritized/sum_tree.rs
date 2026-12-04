@@ -5,9 +5,9 @@ use crate::kernel::sum_tree_ops::sum_tree_update;
 
 /// implementation of sum tree with `burn::Tensor`
 pub struct SumTree {
-    size: u64,
+    size: usize,
     /// the smallest power of 2 greater than `size`
-    bound: u64,
+    bound: usize,
     tree: Tensor<1>,
     device: Device,
     depth: usize,
@@ -15,7 +15,7 @@ pub struct SumTree {
 
 impl SumTree {
     /// create new `SumTree`
-    pub fn new(size: u64, device: &Device) -> Self {
+    pub fn new(size: usize, device: &Device) -> Self {
         let mut bound = 1;
         let mut depth = 1;
         while bound < size { bound *= 2; depth += 1; }
@@ -32,7 +32,7 @@ impl SumTree {
     }
 
     #[allow(unused)]
-    pub fn len(&self) -> u64 { self.size }
+    pub fn len(&self) -> usize { self.size }
 
     pub fn total_sum(&self) -> Tensor<1> { self.tree.clone().slice(s![1]) }
 
@@ -47,12 +47,12 @@ impl SumTree {
             "SumTree::update: indices must be in [0, size)"
         );
         // custom kernel!
-        self.tree.inplace(|tree| sum_tree_update(tree, indices, values, self.bound));
+        self.tree.inplace(|tree| sum_tree_update(tree, indices, values, self.size as u32, self.bound as u32, self.depth as u32));
     }
 
     /// get values of given indices
     pub fn values(&self, indices: Tensor<1, Int>) -> Tensor<1> {
-        let indices = indices + self.bound;
+        let indices = indices + self.bound as u64;
         self.tree.clone().select(0, indices)
     }
 
@@ -85,6 +85,6 @@ impl SumTree {
             query.inplace(|q| q - left_node * right.float())
         }
 
-        descend - self.bound
+        descend - self.bound as u64
     }
 }

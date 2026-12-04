@@ -5,19 +5,18 @@ use crate::kernel::min_tree_ops::min_tree_update;
 
 /// implementation of minimum tree with `burn::Tensor`
 pub struct MinTree {
-    size: u64,
+    size: usize,
     /// the smallest power of 2 greater than `size`
-    bound: u64,
+    bound: usize,
     tree: Tensor<1>,
     #[allow(unused)]
     device: Device,
-    #[allow(unused)]
     depth: usize,
 }
 
 impl MinTree {
     /// create new `SumTree`
-    pub fn new(size: u64, device: &Device) -> Self {
+    pub fn new(size: usize, device: &Device) -> Self {
         let mut bound = 1;
         let mut depth = 1;
         while bound < size { bound *= 2; depth += 1; }
@@ -34,7 +33,7 @@ impl MinTree {
     }
 
     #[allow(unused)]
-    pub fn len(&self) -> u64 { self.size }
+    pub fn len(&self) -> usize { self.size }
 
     pub fn min(&self) -> Tensor<1> { self.tree.clone().slice(s![1]) }
 
@@ -49,6 +48,6 @@ impl MinTree {
             "MinTree::update: indices must be in [0, size)"
         );
         // custom kernel!
-        self.tree.inplace(|tree| min_tree_update(tree, indices, values, self.bound));
+        self.tree.inplace(|tree| min_tree_update(tree, indices, values, self.size as u32, self.bound as u32, self.depth as u32));
     }
 }

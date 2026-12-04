@@ -31,8 +31,8 @@ impl PrioritizedSampler {
             priority_clip,
             max_priority: Tensor::ones([1], device),
             eps: 1e-6,
-            sum_tree: SumTree::new(capacity as u64, device),
-            min_tree: MinTree::new(capacity as u64, device)
+            sum_tree: SumTree::new(capacity, device),
+            min_tree: MinTree::new(capacity, device)
         }
     }
 

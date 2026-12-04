@@ -11,11 +11,11 @@ pub trait SumTreeOps: Backend {
     /// update the `SumTree` with given indices and values
     /// - `bound`: the smallest power of 2 greater than tree size
     #[fusion(dtype = tree, shape = tree)]
-    fn sum_tree_update(tree: FloatTensor<Self>, indices: IntTensor<Self>, values: FloatTensor<Self>, bound: u64) -> FloatTensor<Self>;
+    fn sum_tree_update(tree: FloatTensor<Self>, indices: IntTensor<Self>, values: FloatTensor<Self>, n: u32, bound: u32, depth: u32) -> FloatTensor<Self>;
 }
 
 impl SumTreeOps for Flex {
-    fn sum_tree_update(tree: FloatTensor<Self>, indices: IntTensor<Self>, values: FloatTensor<Self>, bound: u64) -> FloatTensor<Self> {
+    fn sum_tree_update(tree: FloatTensor<Self>, indices: IntTensor<Self>, values: FloatTensor<Self>, _n: u32, bound: u32, _depth: u32) -> FloatTensor<Self> {
         let conti = tree.to_contiguous();
         drop(tree);
         let mut tree = conti;
@@ -68,26 +68,29 @@ mod cube {
         tree: &mut Tensor<F>,
         indices: &Tensor<I>,
         values: &Tensor<F>,
-        bound: u64,
+        n: u32,
+        bound: u32,
+        depth: u32,
         #[define(F, I)] _dtypes: [ElemType; 2],
     ) {
-        if ABSOLUTE_POS == 0 {
-            let bound = bound as usize;
-            for k in 0..indices.len() {
-                let mut i = usize::cast_from(indices[k]) + bound;
+        for k in range_stepped(UNIT_POS, n, CUBE_DIM) {
+            let i = usize::cast_from(indices[k as usize]) + bound as usize;
+            tree[i] = values[k as usize];
+        }
+        sync_storage();
 
-                tree[i] = values[k];
-                
-                while i > 1 {
-                    i /= 2;
-                    tree[i] = tree[2 * i] + tree[2 * i + 1];
-                }
+        for l in 1..depth {
+            for k in range_stepped(UNIT_POS, n, CUBE_DIM) {
+                let i = usize::cast_from(indices[k as usize]) + bound as usize;
+                let p = i >> (l as usize);
+                tree[p] = tree[2 * p] + tree[2 * p + 1];
             }
+            sync_storage();
         }
     }
 
     impl SumTreeOps for CubeBackend {
-        fn sum_tree_update(tree: FloatTensor<Self> , indices: IntTensor<Self> , values: FloatTensor<Self> , bound: u64) -> FloatTensor<Self> {
+        fn sum_tree_update(tree: FloatTensor<Self> , indices: IntTensor<Self> , values: FloatTensor<Self>, n: u32, bound: u32, depth: u32) -> FloatTensor<Self> {
             assert_eq!(tree.dtype, DType::F32, "`sum_tree_update`: tree must be f32");
             assert_eq!(values.dtype, DType::F32, "`sum_tree_update`: values must be f32");
 
@@ -105,11 +108,13 @@ mod cube {
             sum_tree_update_kernel::launch(
                 &client,
                 CubeCount::Static(1, 1, 1),
-                CubeDim::new_1d(1),
+                CubeDim::new_1d(256),
                 tree.clone().into_tensor_arg(),
                 indices.into_tensor_arg(),
                 values.into_tensor_arg(),
+                n,
                 bound,
+                depth,
                 dtypes
             );
             tree
@@ -119,13 +124,15 @@ mod cube {
 
 /// update the `SumTree` with given indices and values
 /// - `bound`: the smallest power of 2 greater than tree size
-pub fn sum_tree_update(tree: Tensor<1>, indices: Tensor<1, Int>, values: Tensor<1>, bound: u64) -> Tensor<1> {
+pub fn sum_tree_update(tree: Tensor<1>, indices: Tensor<1, Int>, values: Tensor<1>, n: u32, bound: u32, depth: u32) -> Tensor<1> {
     Tensor::from_dispatch(
         Dispatch::sum_tree_update(
             tree.into_dispatch(),
             indices.into_dispatch(),
             values.into_dispatch(),
-            bound
+            n,
+            bound,
+            depth
         )
     )
 }
