@@ -14,7 +14,7 @@ use burn::optim::*;
 pub fn main() {
     let s = Instant::now();
 
-    let seed = 140;
+    let seed = 12;
     let device = Device::default();
     device.seed(seed);
     let today = chrono::offset::Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();

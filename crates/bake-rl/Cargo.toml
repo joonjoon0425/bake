@@ -45,6 +45,11 @@ path = "examples/dqn/mountain_car.rs"
 required-features = ["gym"]
 
 [[example]]
+name = "noisy_dqn_cartpole"
+path = "examples/dqn/noisy_dqn_cartpole.rs"
+required-features = ["gym"]
+
+[[example]]
 name = "dqn_mountain_car_eval"
 path = "examples/dqn/mountain_car_eval.rs"
 required-features = ["gym"]
