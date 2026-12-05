@@ -95,6 +95,8 @@ cargo run --release --example ppo_lunar_lander
 |[a2c_cartpole](crates/bake-rl/examples/a2c/cartpole.rs)|`CartPole`|
 |[dqn_cliff_walking](crates/bake-rl/examples/dqn/cliff_walking.rs)|`MaskedCliffWalking`|
 |[dueling_ddqn_cartpole](crates/bake-rl/examples/dqn/dueling_ddqn_cartpole.rs)|`GymnasiumEnvironment::cart_pole`|
+|[dqn_mountain_car](crates/bake-rl/examples/dqn/mountain_car.rs)|`BatchedGymnasiumEnvironment::mountain_car`|
+|[noisy_dqn_cartpole](crates/bake-rl/examples/dqn/noisy_dqn_cartpole.rs)|`BatchedGymnasiumEnvironment::cart_pole`|
 |[ppo_lunar_lander](crates/bake-rl/examples/ppo/lunar_lander.rs)|`BatchedGymnasiumEnvironment::lunar_lander`|
 |[ppo_lunar_lander_single](crates/bake-rl/examples/ppo/lunar_lander_single.rs)|`GymnasiumEnvironment::lunar_lander`|
 |[reinforce_cartpole](crates/bake-rl/examples/reinforce/cartpole.rs)|`CartPole`|

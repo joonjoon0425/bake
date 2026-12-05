@@ -27,7 +27,7 @@ pub enum LossFn {
     MseLoss,
     /// Enumeration for Huber Loss
     HuberLoss {
-        /// The bound where the Huber loss function changes from quadratic to linear behaviour.
+        /// quadratic in `(-delta, delta)`, linear in `(-\inf, -delta] and [delta, \inf)`
         delta: f32
     },
     /// Enumeration for smooth l1 loss
