@@ -33,7 +33,7 @@ pub mod prelude {
     pub use crate::core::env::{Environment, BatchedEnvironment, EnvironmentConfig, BatchedEnvironmentConfig};
     pub use crate::core::data::{Shaped, BatchedTransition, batched_key};
 
-    pub use crate::env::BatchedTape;
+    pub use crate::core::tape::BatchedTape;
     pub use crate::exploration::{BatchedDiscreteActionExploration, BatchedEpsilonGreedy, BatchedBoltzmann, BatchedGreedy};
 
     pub use bake_rl_macros::{actor_critic, policy, qnet};

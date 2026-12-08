@@ -15,7 +15,7 @@ pub mod prelude {
     pub use crate::core::constraint::DiscreteConstraint;
     pub use crate::core::env::{Environment, EnvironmentConfig};
     pub use crate::core::data::Transition;
-
+    pub use crate::core::tape::Tape;
+    
     pub use crate::exploration::{DiscreteActionExploration, EpsilonGreedy, Boltzmann, Greedy};
-    pub use crate::env::Tape;
 }

@@ -78,7 +78,6 @@ impl<E: BatchedEnvironment> BatchedTape<E> {
         };
         
         if self.autoreset {
-            // later, change this so that the synchronized vector environment holds an already-batched observation and constraints
             self.reset(Some(done))
         };
 
@@ -91,4 +90,35 @@ impl<E: BatchedEnvironment> BatchedTape<E> {
     }
     /// return the reference of internal environment
     pub fn env(&self) -> &E { &self.env }
+}
+
+#[cfg(test)]
+mod test {
+use crate::core::env::space::BatchedSpace;
+use crate::core::env::{BatchedEnvironment, EnvironmentConfig};
+use crate::core::tape::BatchedTape;
+use crate::env::classic::cartpole::CartPoleConfig;
+use crate::burn::prelude::*;
+use crate::env::wrapper::SynchronizedBatchedEnvironment;
+    
+    #[test]
+    fn check_unmasked_equals_previous_after_reset() {
+        let device = Device::flex();
+        let env = Vec::from_fn(4, |i| CartPoleConfig::new(i as u64).init());
+        let env = SynchronizedBatchedEnvironment::new(env, &device);
+
+        let mut tape = BatchedTape::new(env, false);
+        for _ in 0..3 { tape.step(tape.env().action_space().sample()); }
+        let (t, _) = tape.step(tape.env().action_space().sample());
+        
+        let mask = Tensor::from_bool([false, true, false, true], &device);
+
+        let prev = t.next_obs.clone();
+        tape.reset(Some(mask.clone()));
+        let (t, _) = tape.step(tape.env().action_space().sample());
+        let cur = t.obs.clone();
+        println!("prev: {}", prev);
+        println!("cur: {}", cur);
+        assert!(prev.equal(cur).mask_fill(mask.unsqueeze_dim(1), true).all().into_scalar::<bool>());
+    }
 }
