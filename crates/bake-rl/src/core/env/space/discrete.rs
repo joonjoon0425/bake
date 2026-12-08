@@ -32,14 +32,14 @@ impl Space for DiscreteSpace {
 #[derive(Debug, Clone)]
 pub struct BatchedDiscreteSpace {
     n: usize,
-    n_envs: usize,
+    n_batches: usize,
     device: Device,
 }
 
 impl BatchedDiscreteSpace {
     /// create a new `BatchedDiscreteSpace`
-    pub fn new(n: usize, n_envs: usize, device: &Device) -> Self {
-        Self { n, n_envs, device: device.clone() }
+    pub fn new(n: usize, n_batches: usize, device: &Device) -> Self {
+        Self { n, n_batches, device: device.clone() }
     }
     /// return the number of elements
     pub fn n(&self) -> usize { self.n }
@@ -49,11 +49,15 @@ impl BatchedSpace for BatchedDiscreteSpace {
     type Element = Tensor<1, Int>;
 
     fn sample(&self) -> Self::Element {
-        Tensor::random([self.n_envs], burn::tensor::Distribution::Uniform(0., self.n as f64), &self.device)
+        Tensor::random([self.n_batches], burn::tensor::Distribution::Uniform(0., self.n as f64), &self.device)
     }
     
     fn device(&self) -> Device {
         self.device.clone()
+    }
+
+    fn n_batches(&self) -> usize {
+        self.n_batches
     }
 }
 

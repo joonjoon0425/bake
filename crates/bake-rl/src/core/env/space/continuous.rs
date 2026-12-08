@@ -91,6 +91,10 @@ impl<const D: usize> BatchedSpace for BatchedContinuousSpace<D> {
     fn device(&self) -> Device {
         self.device.clone()
     }
+
+    fn n_batches(&self) -> usize {
+        self.shape[0]
+    }
 }
 
 macro_rules! impl_to_batched_continuous {

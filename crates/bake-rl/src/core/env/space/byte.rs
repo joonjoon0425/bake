@@ -26,7 +26,7 @@ impl<const D: usize> Space for ByteSpace<D> {
 
     fn sample<R: Rng>(&self, rng: &mut R) -> Self::Element {
         let n_elems = self.shape.iter().product();
-        let elems: Vec<u8> = (0..n_elems).into_iter().map(|_| rng.random_range(0u8..255u8)).collect();
+        let elems: Vec<u8> = (0..n_elems).into_iter().map(|_| rng.random_range(0u8..=255u8)).collect();
         let s = ArrayD::from_shape_vec(self.shape(), elems).unwrap();
         s
     }
@@ -57,11 +57,15 @@ impl<const D: usize> BatchedSpace for BatchedByteSpace<D> {
 
     fn sample(&self) -> Self::Element {
         let shape = self.shape();
-        Tensor::random(shape, burn::tensor::Distribution::Uniform(0., 255.), (&self.device, burn::tensor::DType::U8))
+        Tensor::random(shape, burn::tensor::Distribution::Uniform(0., 256.), (&self.device, burn::tensor::DType::U8))
     }
 
     fn device(&self) -> Device {
         self.device.clone()
+    }
+
+    fn n_batches(&self) -> usize {
+        self.shape[0]
     }
 }
 

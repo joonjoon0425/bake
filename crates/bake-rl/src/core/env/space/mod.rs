@@ -20,6 +20,8 @@ pub trait BatchedSpace: std::fmt::Debug + Clone + 'static {
     fn sample(&self) -> Self::Element;
     /// return the device
     fn device(&self) -> burn::prelude::Device;
+    /// number of batches
+    fn n_batches(&self) -> usize;
 }
 
 /// conversion from `Space` to `BatchedSpace`

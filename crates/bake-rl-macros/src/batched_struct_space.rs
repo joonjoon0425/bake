@@ -132,6 +132,10 @@ pub(crate) fn expand(ast: &ItemStruct) -> syn::Result<TokenStream> {
             fn device(&self) -> ::bake_rl::burn::prelude::Device {
                 ::bake_rl::core::env::space::BatchedSpace::device(&self.#fst_field)
             }
+
+            fn n_batches(&self) -> usize {
+                ::bake_rl::core::env::space::BatchedSpace::n_batches(&self.#fst_field)
+            }
         }
 
         

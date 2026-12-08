@@ -40,11 +40,12 @@ impl BatchedSpaceTransform<BatchedDiscreteSpace> for BatchedOneHotTransform {
     type Applied = BatchedContinuousSpace<2>;
 
     fn transform_space(&self, applicant: &BatchedDiscreteSpace) -> Self::Applied {
+        let n_batches = applicant.n_batches();
         let n_obs = applicant.n();
         let device = applicant.device();
-        let low = Tensor::from_data(TensorData::new(vec![0; n_obs], [1, n_obs]), &device);
-        let high = Tensor::from_data(TensorData::new(vec![1; n_obs], [1, n_obs]), &device);
-        BatchedContinuousSpace::new(&[1, n_obs], low, high, &device)
+        let low = Tensor::from_data(TensorData::new(vec![0; n_obs], [n_batches, n_obs]), &device);
+        let high = Tensor::from_data(TensorData::new(vec![1; n_obs], [n_batches, n_obs]), &device);
+        BatchedContinuousSpace::new(&[n_batches, n_obs], low, high, &device)
     }
 
     fn transform_element(&mut self, applicant: &BatchedDiscreteSpace, element: <BatchedDiscreteSpace as BatchedSpace>::Element) -> <Self::Applied as BatchedSpace>::Element {

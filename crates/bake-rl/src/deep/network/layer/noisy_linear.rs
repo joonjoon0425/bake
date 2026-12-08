@@ -19,7 +19,7 @@ impl NoisyLinearConfig {
     /// initialize layer
     pub fn init(self, device: &Device) -> NoisyLinear {
         let (d_input, d_output) = (self.d_input, self.d_output);
-        let std_size = 2.0f64;
+        let std_size = 0.5f64;
         let range = 1f64 / (d_input as f64).sqrt();
         let weight_mean = Tensor::random([d_input, d_output], Distribution::Uniform(-range, range), device);
         let bias_mean = Tensor::random([d_output], Distribution::Uniform(-range, range), device);
