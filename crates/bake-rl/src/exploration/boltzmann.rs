@@ -43,10 +43,12 @@ impl DiscreteActionExploration for Boltzmann {
     fn prob<C: DiscreteConstraint>(&self, qvalues: &[f32], constraint: C, action: usize) -> f32 {
         let mut qvalues = constraint.apply(qvalues, -1e9);
         let vmax = super::argmax_max(&qvalues).1;
+        let mut sum = 0f32;
         for qvalue in &mut qvalues {
             *qvalue = ((*qvalue - vmax) / self.temp).exp();
+            sum += *qvalue;
         }
-        qvalues[action]
+        qvalues[action] / sum
     }
 }
 

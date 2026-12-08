@@ -108,7 +108,7 @@ macro_rules! impl_to_batched_continuous {
                 let low = spaces.iter().map(|s| s.low.iter()).flatten().copied().collect();
                 let low = Tensor::from_data(TensorData::new(low, &shape), device);
 
-                let high = spaces.iter().map(|s| s.low.iter()).flatten().copied().collect();
+                let high = spaces.iter().map(|s| s.high.iter()).flatten().copied().collect();
                 let high = Tensor::from_data(TensorData::new(high, &shape), device);
 
                 Self::Batched::new(&shape, low, high, device)

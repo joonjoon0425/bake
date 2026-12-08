@@ -44,6 +44,7 @@ pub fn main() {
 
         if tape.done() {
             tape.reset();
+            action = qtable.action(&mut rng, &mut exploration, tape.obs, tape.constraint);
         }
 
         *exploration.epsilon_mut() = eps_sch.value(count) as f32;

@@ -29,7 +29,15 @@ impl LogCollector {
         let key = key.into();
         let prev = self.logs.get_mut(&key);
         let ret = match prev {
-            None => self.logs.insert(key, (order, log)),
+            None => {
+                let log = match log {
+                    LogLeaf::Scalar(value) => LogLeaf::ScalarMean { value, count: 1 },
+                    LogLeaf::Tensor(value) => LogLeaf::TensorMean { value, count: 1 },
+                    _ => panic!("Something is wrong in implementation. `impl IntoLog` should only produce the non-aggregate values")
+                };
+
+                self.logs.insert(key, (order, log))
+            },
             Some((_, prev)) => {
                 match (log, prev) {
                     (LogLeaf::Scalar(log), LogLeaf::Scalar(_)) => {
