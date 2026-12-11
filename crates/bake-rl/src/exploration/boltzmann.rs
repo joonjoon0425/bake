@@ -3,7 +3,7 @@ use burn::prelude::*;
 use burn::tensor::activation::softmax;
 use rand::distr::weighted::WeightedIndex;
 use rand::prelude::*;
-use crate::core::constraint::{BatchedDiscreteConstraint, DiscreteConstraint};
+use crate::constraint::{BatchedDiscreteConstraint, DiscreteConstraint};
 
 use super::DiscreteActionExploration;
 use super::BatchedDiscreteActionExploration;

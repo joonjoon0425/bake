@@ -2,7 +2,7 @@
 
 use burn::prelude::*;
 use rand::prelude::*;
-use crate::core::constraint::{BatchedDiscreteConstraint, DiscreteConstraint};
+use crate::constraint::{BatchedDiscreteConstraint, DiscreteConstraint};
 
 use super::DiscreteActionExploration;
 use super::BatchedDiscreteActionExploration;

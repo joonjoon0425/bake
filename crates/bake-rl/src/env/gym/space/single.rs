@@ -1,5 +1,5 @@
 //! space trait for Gymnasium environments
-use crate::core::env::space::{Space, DiscreteSpace, ContinuousSpace, ByteSpace};
+use crate::env::space::{Space, DiscreteSpace, ContinuousSpace, ByteSpace};
 use super::super::convert::*;
 use pyo3::{exceptions::PyValueError, prelude::*};
 

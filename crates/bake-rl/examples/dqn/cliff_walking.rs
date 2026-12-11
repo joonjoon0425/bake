@@ -1,6 +1,6 @@
 use bake_rl::env::space_transform::one_hot::BatchedOneHotTransform;
 use bake_rl::env::wrapper::{BatchedObservationTransform, BatchedRecordEpisodeStatistics, SynchronizedBatchedEnvironment};
-use bake_rl::deep::prelude::*;
+use bake_rl::prelude::*;
 use bake_rl::scheduler::{Scheduler, LinearScheduler};
 use bake_rl::env::classic::masked_cliff_walking::MaskedCliffWalkingConfig;
 use bake_rl::logger::{CsvSink, JsonLineSink, LogCollector, StdoutSink};

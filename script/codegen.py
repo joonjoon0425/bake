@@ -32,9 +32,9 @@ def generate_code(category: str):
 #[allow(unused)]
 use crate::env::gym::env::{GymnasiumEnvironmentConfig, BatchedGymnasiumEnvironmentConfig};
 #[allow(unused)]
-use crate::core::env::space::{DiscreteSpace, ContinuousSpace, ByteSpace};
+use crate::env::space::{DiscreteSpace, ContinuousSpace, ByteSpace};
 #[allow(unused)]
-use crate::core::env::space::{BatchedDiscreteSpace, BatchedContinuousSpace, BatchedByteSpace};
+use crate::env::space::{BatchedDiscreteSpace, BatchedContinuousSpace, BatchedByteSpace};
 
 """
     specs = ""

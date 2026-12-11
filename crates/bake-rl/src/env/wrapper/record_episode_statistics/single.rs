@@ -1,8 +1,8 @@
 //! Episode statistics recording wrapper
 use std::collections::VecDeque;
 use std::time::Instant;
-use crate::core::env::Environment;
-use crate::core::env::space::Space;
+use crate::env::Environment;
+use crate::env::space::Space;
 
 /// records the episode-related statistics of environments (for scalar rewards)
 /// # What it records?

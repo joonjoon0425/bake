@@ -1,6 +1,6 @@
-use crate::core::env::space_transform::BatchedSpaceTransform;
-use crate::core::env::space::BatchedSpace;
-use crate::core::env::BatchedEnvironment;
+use crate::env::space_transform::BatchedSpaceTransform;
+use crate::env::space::BatchedSpace;
+use crate::env::BatchedEnvironment;
 
 /// observation transform
 pub struct BatchedObservationTransform<E: BatchedEnvironment, Transformer: BatchedSpaceTransform<E::ObsSpace>> {

@@ -4,8 +4,8 @@ use burn::prelude::*;
 use pyo3::{prelude::*, types::PyDict};
 
 use super::super::convert::*;
-use crate::core::env::{BatchedEnvironment, BatchedEnvironmentConfig};
-use crate::core::env::space::BatchedSpace;
+use crate::env::{BatchedEnvironment, BatchedEnvironmentConfig};
+use crate::env::space::BatchedSpace;
 use crate::env::gym::space::BatchedGymSpace;
 
 /// A struct for all batched gymnasium environments

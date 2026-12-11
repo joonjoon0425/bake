@@ -1,7 +1,7 @@
 //! `exploration`: exploration method traits and implementations
 use burn::prelude::*;
 use rand::prelude::*;
-use crate::core::constraint::{BatchedDiscreteConstraint, DiscreteConstraint};
+use crate::constraint::{BatchedDiscreteConstraint, DiscreteConstraint};
 
 /// A trait which all 'non-batch' exploration strategies must implement
 pub trait DiscreteActionExploration {

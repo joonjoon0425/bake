@@ -1,7 +1,7 @@
 //! Synchronized batch environment wrapper
 use crate::env::wrapper::into_batched::IntoBatched;
-use crate::core::env::{Environment, BatchedEnvironment};
-use crate::core::env::space::{Space, BatchedSpace, IntoBatchedSpace};
+use crate::env::{Environment, BatchedEnvironment};
+use crate::env::space::{Space, BatchedSpace, IntoBatchedSpace};
 use burn::prelude::*;
 
 /// batch non-batch environment in a synchronized way

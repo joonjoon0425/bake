@@ -1,7 +1,7 @@
 //! SARSA algorithm on cliff walking
 //! - SARSA algorithm tends to walk far away from cliff, while Q-Learning sticks to the cliff for maximum reward
 
-use bake_rl::tabular::prelude::*;
+use bake_rl::prelude::*;
 use bake_rl::env::gym::GymnasiumEnvironmentConfig;
 use bake_rl::scheduler::{Scheduler, LinearScheduler};
 use bake_rl::env::wrapper::RecordEpisodeStatistics;

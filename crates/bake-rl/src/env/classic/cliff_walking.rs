@@ -1,6 +1,6 @@
 //! Cliff Walking
-use crate::core::env::space::{DiscreteSpace, Space};
-use crate::core::env::{Environment, EnvironmentConfig};
+use crate::env::space::{DiscreteSpace, Space};
+use crate::env::{Environment, EnvironmentConfig};
 
 /// A 4 * 12 cliff walking environment implementation
 /// - The algorithm has to find an efficient way to reach the goal.

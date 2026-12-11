@@ -1,4 +1,4 @@
-use bake_rl::tabular::prelude::*;
+use bake_rl::prelude::*;
 use bake_rl::env::gym::GymnasiumEnvironmentConfig;
 use bake_rl::scheduler::{Scheduler, LinearScheduler};
 use bake_rl::env::wrapper::RecordEpisodeStatistics;

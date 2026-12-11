@@ -1,5 +1,5 @@
 //! space trait for batched Gymnasium environments
-use crate::core::env::space::{BatchedSpace, BatchedDiscreteSpace, BatchedContinuousSpace, BatchedByteSpace};
+use crate::env::space::{BatchedSpace, BatchedDiscreteSpace, BatchedContinuousSpace, BatchedByteSpace};
 use super::super::convert::*;
 use pyo3::{exceptions::PyValueError, prelude::*};
 use burn::prelude::*;

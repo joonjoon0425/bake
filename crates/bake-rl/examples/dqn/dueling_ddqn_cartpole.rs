@@ -1,7 +1,7 @@
 use bake_rl::env::wrapper::BatchedRecordEpisodeStatistics;
 use bake_rl::scheduler::{Scheduler, LinearScheduler};
 use bake_rl::env::gym::BatchedGymnasiumEnvironmentConfig;
-use bake_rl::deep::prelude::*;
+use bake_rl::prelude::*;
 use bake_rl::logger::{CsvSink, JsonLineSink, LogCollector, StdoutSink};
 
 use std::time::Instant;

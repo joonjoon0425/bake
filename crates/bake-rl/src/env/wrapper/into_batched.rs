@@ -3,7 +3,7 @@
 //! - These are for reward and constraint types, which does not have `Space`
 
 use burn::prelude::*;
-use crate::core::data::BatchOps;
+use crate::data::BatchOps;
 
 pub trait IntoBatched: Sized {
     type Batched: BatchOps;

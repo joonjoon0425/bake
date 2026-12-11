@@ -1,4 +1,4 @@
-use bake_rl::deep::prelude::*;
+use bake_rl::prelude::*;
 use bake_rl::env::gym::BatchedGymnasiumEnvironmentConfig;
 
 use burn::prelude::*;

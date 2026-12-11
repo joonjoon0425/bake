@@ -23,7 +23,7 @@ pub(crate) fn expand(ast: &DeriveInput) -> syn::Result<TokenStream> {
         return Err(syn::Error::new_spanned(name, "BatchOps requires at least one field"));
     }
 
-    let ops = quote! {::bake_rl::core::data::batch_ops::BatchOps};
+    let ops = quote! {::bake_rl::data::batch_ops::BatchOps};
 
     // add BatchOps bound
     let mut generics = ast.generics.clone();

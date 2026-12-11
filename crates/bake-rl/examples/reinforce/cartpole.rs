@@ -1,5 +1,5 @@
 use bake_rl::env::wrapper::{BatchedRecordEpisodeStatistics, SynchronizedBatchedEnvironment};
-use bake_rl::deep::prelude::*;
+use bake_rl::prelude::*;
 use bake_rl::logger::{CsvSink, JsonLineSink, LogCollector, StdoutSink};
 use bake_rl::env::classic::cartpole::CartPoleConfig;
 
@@ -45,7 +45,7 @@ pub fn main() {
     let lr = 2.5e-4;
     let mut opt = AdamConfig::new().init();
     
-    let mut buffer = EpisodeBuffer::new(n_envs, &device);
+    let mut buffer = BatchedEpisodeBuffer::new(n_envs, &device);
     let mut tape = BatchedTape::new(env, true);
 
     let total_steps = 500000;

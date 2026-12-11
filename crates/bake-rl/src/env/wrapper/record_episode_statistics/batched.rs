@@ -2,8 +2,8 @@
 use std::time::Instant;
 use std::collections::VecDeque;
 use burn::prelude::*;
-use crate::core::env::BatchedEnvironment;
-use crate::core::env::space::BatchedSpace;
+use crate::env::BatchedEnvironment;
+use crate::env::space::BatchedSpace;
 
 /// records the episode-related statistics of batched environments, for scalar rewards
 /// # What it records?

@@ -1,8 +1,8 @@
 use std::marker::PhantomData;
 
 use pyo3::{prelude::*, types::PyDict};
-use crate::core::env::{Environment, EnvironmentConfig};
-use crate::core::env::space::Space;
+use crate::env::{Environment, EnvironmentConfig};
+use crate::env::space::Space;
 use crate::env::gym::space::GymSpace;
 
 /// A struct for all non-batch gymnasium environments

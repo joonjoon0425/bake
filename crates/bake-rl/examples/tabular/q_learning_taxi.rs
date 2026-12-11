@@ -1,7 +1,7 @@
 use bake_rl::scheduler::{LinearScheduler, Scheduler};
 use bake_rl::env::wrapper::RecordEpisodeStatistics;
 use bake_rl::env::gym::GymnasiumEnvironmentConfig;
-use bake_rl::tabular::prelude::*;
+use bake_rl::prelude::*;
 use bake_rl::logger::{LogCollector, StdoutSink};
 
 use rand::prelude::*;

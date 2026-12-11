@@ -1,6 +1,6 @@
 //! one-hot space transformer
-use crate::core::env::space::{Space, BatchedSpace, DiscreteSpace, BatchedDiscreteSpace, ContinuousSpace, BatchedContinuousSpace};
-use crate::core::env::space_transform::{BatchedSpaceTransform, SpaceTransform};
+use crate::env::space::{Space, BatchedSpace, DiscreteSpace, BatchedDiscreteSpace, ContinuousSpace, BatchedContinuousSpace};
+use crate::env::space_transform::{BatchedSpaceTransform, SpaceTransform};
 
 use ndarray::prelude::*;
 use burn::prelude::*;

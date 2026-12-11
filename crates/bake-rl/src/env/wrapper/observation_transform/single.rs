@@ -1,6 +1,6 @@
-use crate::core::env::Environment;
-use crate::core::env::space::Space;
-use crate::core::env::space_transform::SpaceTransform;
+use crate::env::Environment;
+use crate::env::space::Space;
+use crate::env::space_transform::SpaceTransform;
 
 /// observation transform
 pub struct ObservationTransform<E: Environment, Transformer: SpaceTransform<E::ObsSpace>> {
