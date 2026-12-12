@@ -2,6 +2,8 @@
 
 pub mod space;
 pub mod space_transform;
+pub mod managed;
+
 mod batched;
 mod single;
 
