@@ -1,7 +1,7 @@
 use bake_rl::env::wrapper::{BatchedRecordEpisodeStatistics, SynchronizedBatchedEnvironment};
 use bake_rl::prelude::*;
 use bake_rl::logger::{CsvSink, JsonLineSink, LogCollector, StdoutSink};
-use bake_rl::env::classic::cartpole::CartPoleConfig;
+use bake_rl::env::collections::classic::cartpole::CartPoleConfig;
 
 use burn::prelude::*;
 use burn::nn::*;

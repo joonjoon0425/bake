@@ -5,7 +5,7 @@ use bake_rl::prelude::*;
 
 use bake_rl::logger::{LogCollector, StdoutSink, CsvSink, JsonLineSink};
 
-use bake_rl::env::classic::cartpole::CartPoleConfig;
+use bake_rl::env::collections::classic::cartpole::CartPoleConfig;
 use burn::prelude::*;
 use burn::nn::*;
 use burn::nn::activation::{Activation, ActivationConfig};

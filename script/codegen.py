@@ -30,7 +30,7 @@ def generate_code(category: str):
 //! For regeneration, run following bash script in <path-to-bake> :`uv run script/codegen.py`
 
 #[allow(unused)]
-use crate::env::gym::env::{GymnasiumEnvironmentConfig, BatchedGymnasiumEnvironmentConfig};
+use crate::env::collections::gym::env::{GymnasiumEnvironmentConfig, BatchedGymnasiumEnvironmentConfig};
 #[allow(unused)]
 use crate::env::space::{DiscreteSpace, ContinuousSpace, ByteSpace};
 #[allow(unused)]
@@ -91,7 +91,7 @@ f"""
 if __name__ == "__main__":
     categories = ["box2d", "mujoco", "classic_control", "toy_text"]
     for category in categories:
-        src = open(f"crates/bake-rl/src/env/gym/env/collection/{category}.rs", "w")
+        src = open(f"crates/bake-rl/src/env/collections/gym/env/collection/{category}.rs", "w")
         code = generate_code(category)
         src.write(code)
         src.close()

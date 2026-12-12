@@ -6,7 +6,7 @@ use pyo3::{prelude::*, types::PyDict};
 use super::super::convert::*;
 use crate::env::{BatchedEnvironment, BatchedEnvironmentConfig};
 use crate::env::space::BatchedSpace;
-use crate::env::gym::space::BatchedGymSpace;
+use crate::env::collections::gym::space::BatchedGymSpace;
 
 /// A struct for all batched gymnasium environments
 pub struct BatchedGymnasiumEnvironment<ObsSpace: BatchedGymSpace, ActionSpace: BatchedSpace> {

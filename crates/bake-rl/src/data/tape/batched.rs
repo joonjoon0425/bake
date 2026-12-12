@@ -97,7 +97,7 @@ mod test {
 use crate::env::space::BatchedSpace;
 use crate::env::{BatchedEnvironment, EnvironmentConfig};
 use crate::data::tape::BatchedTape;
-use crate::env::classic::cartpole::CartPoleConfig;
+use crate::env::collections::classic::cartpole::CartPoleConfig;
 use crate::burn::prelude::*;
 use crate::env::wrapper::SynchronizedBatchedEnvironment;
     

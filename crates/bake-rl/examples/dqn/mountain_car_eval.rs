@@ -1,5 +1,5 @@
 use bake_rl::prelude::*;
-use bake_rl::env::gym::BatchedGymnasiumEnvironmentConfig;
+use bake_rl::env::collections::gym::BatchedGymnasiumEnvironmentConfig;
 
 use burn::prelude::*;
 use burn::nn::*;

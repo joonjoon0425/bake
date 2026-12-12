@@ -25,7 +25,7 @@ def generate_code():
 //! For regeneration, run following bash script in <path-to-bake> :`uv run script/codegen.py`
 
 #[allow(unused)]
-use crate::env::gym::env::{GymnasiumEnvironmentConfig, BatchedGymnasiumEnvironmentConfig};
+use crate::env::collections::gym::env::{GymnasiumEnvironmentConfig, BatchedGymnasiumEnvironmentConfig};
 #[allow(unused)]
 use crate::env::space::{DiscreteSpace, ContinuousSpace, ByteSpace};
 #[allow(unused)]
@@ -71,7 +71,7 @@ f"""
     return output
 
 if __name__ == "__main__":
-    f = open("crates/bake-rl/src/env/gym/env/collection/atari.rs", "w")
+    f = open("crates/bake-rl/src/env/collections/gym/env/collection/atari.rs", "w")
     output = generate_code()
     f.write(output)
     f.close()

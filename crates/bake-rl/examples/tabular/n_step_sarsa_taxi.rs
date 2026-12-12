@@ -1,5 +1,5 @@
 use bake_rl::prelude::*;
-use bake_rl::env::gym::GymnasiumEnvironmentConfig;
+use bake_rl::env::collections::gym::GymnasiumEnvironmentConfig;
 use bake_rl::scheduler::{LinearScheduler, Scheduler};
 use bake_rl::env::wrapper::RecordEpisodeStatistics;
 use bake_rl::logger::{LogCollector, StdoutSink};
@@ -55,6 +55,7 @@ pub fn main() {
             for transitions in buffer.drain() {
                 n_step_sarsa_update(&state, &mut qtable, transitions);
             }
+            action = qtable.action(&mut rng, &mut exploration, tape.obs, tape.constraint);
         }
 
         *exploration.epsilon_mut() = eps_sch.value(count) as f32;

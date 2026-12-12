@@ -3,7 +3,7 @@ use std::marker::PhantomData;
 use pyo3::{prelude::*, types::PyDict};
 use crate::env::{Environment, EnvironmentConfig};
 use crate::env::space::Space;
-use crate::env::gym::space::GymSpace;
+use crate::env::collections::gym::space::GymSpace;
 
 /// A struct for all non-batch gymnasium environments
 pub struct GymnasiumEnvironment<ObsSpace: GymSpace, ActionSpace: GymSpace> {

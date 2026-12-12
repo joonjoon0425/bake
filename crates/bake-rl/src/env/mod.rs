@@ -7,9 +7,7 @@ mod single;
 
 pub mod wrapper;
 
-pub mod classic;
-#[cfg(feature = "gym")]
-pub mod gym;
+pub mod collections;
 
 pub use batched::{BatchedEnvironment, BatchedEnvironmentConfig};
 pub use single::{Environment, EnvironmentConfig};

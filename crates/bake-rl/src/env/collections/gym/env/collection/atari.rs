@@ -3,7 +3,7 @@
 //! For regeneration, run following bash script in <path-to-bake> :`uv run script/codegen.py`
 
 #[allow(unused)]
-use crate::env::gym::env::{GymnasiumEnvironmentConfig, BatchedGymnasiumEnvironmentConfig};
+use crate::env::collections::gym::env::{GymnasiumEnvironmentConfig, BatchedGymnasiumEnvironmentConfig};
 #[allow(unused)]
 use crate::env::space::{DiscreteSpace, ContinuousSpace, ByteSpace};
 #[allow(unused)]
