@@ -41,7 +41,3 @@ pub trait BatchedDynamics {
     /// show current state
     fn state(&self) -> &Self::State;
 }
-
-pub mod grid;
-// private currently
-mod robot;
