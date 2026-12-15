@@ -1,3 +1,2 @@
 //! grid world
 
-mod dynamics;

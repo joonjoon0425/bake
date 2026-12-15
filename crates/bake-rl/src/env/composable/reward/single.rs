@@ -19,12 +19,26 @@ impl<Ctx> RewardManager<Ctx> {
     }
 
     /// compute the weighted sum of terms
-    pub fn compute_reward(&self, ctx: &Ctx) -> f32 {
+    pub fn reward(&self, ctx: &Ctx) -> f32 {
         let mut sum = 0f32;
         for (_, term) in &self.terms {
             sum += (term.kernel)(&ctx) * term.weight;
         }
         sum
+    }
+
+    /// compute the weighted sum of terms and returns the value of individual terms
+    /// # Return
+    /// - pair (the weighted reward, `BTreeMap` holding each computed reward value (weight applied))
+    pub fn reward_and_individual_value(&self, ctx: &Ctx) -> (f32, BTreeMap<Cow<'static, str>, f32>) {
+        let mut values = BTreeMap::new();
+        let mut sum = 0f32;
+        for (key, term) in &self.terms {
+            let value = (term.kernel)(&ctx) * term.weight;
+            sum += value;
+            values.insert(key.clone(), value);
+        }
+        (sum, values)
     }
 
     /// get the term
@@ -87,8 +101,8 @@ mod test {
         rew.insert_term("a2", |ctx| { ctx.a2 }, 0.4);
         rew.insert_term("a3", |ctx| { ctx.a3 }, 0.8);
 
-        let computed = rew.compute_reward(&ctx);
-        assert_eq!(computed, 3.4)
+        let computed = rew.reward(&ctx);
+        assert!((computed - 3.4).abs() < 1e-5);
     }
 
     #[test]
@@ -101,8 +115,8 @@ mod test {
 
         rew.get_term_mut("a1").unwrap().weight = 0.0;
 
-        let computed = rew.compute_reward(&ctx);
-        assert_eq!(computed, 3.2)
+        let computed = rew.reward(&ctx);
+        assert!((computed - 3.2).abs() < 1e-5);
     }
 
     #[test]
@@ -115,8 +129,8 @@ mod test {
 
         rew.remove_term("a3");
 
-        let computed = rew.compute_reward(&ctx);
-        assert_eq!(computed, 1.0);
+        let computed = rew.reward(&ctx);
+        assert!((computed - 1.0).abs() < 1e-5);
     }
 
     #[test]
@@ -129,22 +143,52 @@ mod test {
 
         ctx.a3 = -3.0;
 
-        let computed = rew.compute_reward(&ctx);
+        let computed = rew.reward(&ctx);
         assert!((computed + 1.4).abs() < 1e-5);
     }
 
-    // #[test]
-    // fn mixed() {
-    //     let mut rew = RewardManager::<DummyCtx>::new();
-    //     let mut ctx = ctx();
-    //     rew.insert_term("rew1", |ctx| { ctx.a1 + ctx.a2 }, 0.2);
-    //     rew.insert_term("rew2", |ctx| { ctx.a2 - ctx.a3 }, -0.4);
-    //     rew.insert_term("rew3", |ctx| { ctx.a4 * ctx.a1 }, 0.8);
+    #[test]
+    fn individual() {
+        let mut rew = RewardManager::<DummyCtx>::new();
+        let ctx = ctx();
+        rew.insert_term("a1", |ctx| { ctx.a1 }, 0.2);
+        rew.insert_term("a2", |ctx| { ctx.a2 }, 0.4);
+        rew.insert_term("a3", |ctx| { ctx.a3 }, 0.8);
 
-    //     // compute
+        let (computed, indiv) = rew.reward_and_individual_value(&ctx);
+
+        assert!((computed - 3.4).abs() < 1e-5);
+        assert!((indiv["a1"] - 0.2).abs() < 1e-5);
+        assert!((indiv["a2"] - 0.8).abs() < 1e-5);
+        assert!((indiv["a3"] - 2.4).abs() < 1e-5);
+
+        let keys: Vec<_> = indiv.keys().cloned().collect();
+        assert_eq!(keys, ["a1", "a2", "a3"]);
+    }
+
+    #[test]
+    fn mixed() {
+        let mut rew = RewardManager::<DummyCtx>::new();
+        let mut ctx = ctx();
+        rew.insert_term("rew1", |ctx| { ctx.a1 + ctx.a2 }, 0.2);
+        rew.insert_term("rew2", |ctx| { ctx.a2 - ctx.a3 }, -0.4);
+        rew.insert_term("rew3", |ctx| { ctx.a1 * ctx.a2 }, 0.8);
+
+        // compute
+        let computed = rew.reward(&ctx);
+        assert!((computed - 2.6).abs() < 1e-5);
         
-    //     ctx.a1 = -1.0; 
+        ctx.a1 = -1.0; 
+        ctx.a2 = -4.0;
+        // compute
+        let computed = rew.reward(&ctx);
+        assert!((computed - 5.0).abs() < 1e-5);
 
-    //     // compute
-    // }
+        rew.remove_term("rew1");
+
+        let (computed, values) = rew.reward_and_individual_value(&ctx);
+        assert!((computed - 6.0).abs() < 1e-5);
+        let keys: Vec<_> = values.keys().cloned().collect();
+        assert_eq!(keys, ["rew2", "rew3"]);
+    }
 }
