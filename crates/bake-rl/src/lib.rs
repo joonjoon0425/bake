@@ -9,6 +9,7 @@
 //!     - `exploration` module: collection of exploration strategies
 //!     - `kernel` module: custom kernels for `bake-rl`
 //!     - `logger` module: logger for `bake-rl`
+//!     - `scheduler` module: scheduler for `bake-rl`
 
 #![warn(missing_docs)]
 pub mod algorithm;
